@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-test:
+    runs-on: macos-13
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      # El proyecto usa net10.0 (se ve en la carpeta bin/Debug/net10.0).
+      # El SDK 10 también lee el archivo .slnx.
+      - name: Instalar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restaurar dependencias
+        run: dotnet restore WebApplication1.slnx
+
+      - name: Compilar
+        run: dotnet build WebApplication1.slnx --no-restore --configuration Release
+
+      - name: Ejecutar pruebas con cobertura
+        run: dotnet test WebApplication1.slnx --no-build --configuration Release --collect:"XPlat Code Coverage" --results-directory ./TestResults
+
+      - name: Instalar ReportGenerator
+        run: dotnet tool install -g dotnet-reportgenerator-globaltool
+
+      - name: Generar reporte de cobertura
+        run: reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:"Html;TextSummary"
+
+      - name: Mostrar resumen de cobertura
+        run: cat coveragereport/Summary.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar el reporte de cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-cobertura
+          path: coveragereport
+
+      - name: Verificar umbral de cobertura
+         env:
+             UMBRAL: 70   # el número que les indica el profesor
+         run: |
+           LINEA=$(grep -m1 "Line coverage" coveragereport/Summary.txt \
+            | grep -oE '[0-9]+([.,][0-9]+)?' | head -n1 | tr ',' '.')
+          [ -z "$LINEA" ] && { echo "::error::No se pudo leer la cobertura"; exit 1; }
+          
+            echo "Cobertura de líneas: $LINEA% (umbral: $UMBRAL%)"
+          if awk "BEGIN {exit !($LINEA < $UMBRAL)}"; then
+            echo "::error::La cobertura ($LINEA%) está por debajo del $UMBRAL%"
+            exit 1
+            fi
+
+  
+    
+      
+
+
+
+ 
+
+
+
+   
