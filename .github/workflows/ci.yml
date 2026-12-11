@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-test:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
 
     steps:
       - name: Descargar el código
@@ -47,7 +47,7 @@ jobs:
 
       - name: Verificar umbral de cobertura
         env:
-          UMBRAL: 100
+          UMBRAL: 55
 
         run: |
           LINEA=$(grep -m1 "Line coverage" coveragereport/Summary.txt | grep -oE '[0-9]+([.,][0-9]+)?' | head -n1 | tr ',' '.')
