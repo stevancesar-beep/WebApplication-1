@@ -1,0 +1,23 @@
+@WebApplication1_HostAddress = http://localhost:5032
+
+### Reserva válida
+POST {{ReservaFacilApi_HostAddress}}/api/reservas
+Content-Type: application/json
+
+{
+  "horas": 2,
+  "usuarioLogueado": true,
+  "horarioDisponible": true,
+  "medioDePago": "tarjeta"
+}
+
+### Reserva con horas fuera de rango
+POST {{ReservaFacilApi_HostAddress}}/api/reservas
+Content-Type: application/json
+
+{
+  "horas": 5,
+  "usuarioLogueado": true,
+  "horarioDisponible": true,
+  "medioDePago": "tarjeta"
+}
